@@ -41,10 +41,27 @@ export function validarLoteResenasGoogle(lote, tarjetasDelLote) {
 }
 
 const TEMPLATE_OPTIONS = {
+  nfc_margin: {
+    id: 'nfc_margin',
+    type: 'image',
+    pageSize: [612.0, 792.0],
+    label: 'Definitiva con márgenes (NFC + QR)',
+    subtitle: '4 tarjetas separadas con márgenes blancos, ícono NFC y QR',
+    url: '/templates/resenas-google-nfc-margen.jpg',
+    fileTag: 'Definitiva-NFC',
+    // Coordenadas exactas medidas sobre "Definitivo ahora si .jpg" (791 x 1023 px -> 612 x 792 pt)
+    slots: [
+      { qrX: 203.05, qrY: 431.20, qrSize: 62.0, markX: 292.0, markY: 409.0 },
+      { qrX: 483.90, qrY: 431.20, qrSize: 62.0, markX: 573.0, markY: 409.0 },
+      { qrX: 203.05, qrY: 35.20,  qrSize: 62.0, markX: 292.0, markY: 13.0 },
+      { qrX: 483.90, qrY: 35.20,  qrSize: 62.0, markX: 573.0, markY: 13.0 },
+    ],
+  },
   nfc: {
     id: 'nfc',
-    label: 'Nueva base (NFC + QR)',
-    subtitle: 'Con ícono de celular NFC y QR en corchetes',
+    type: 'pdf',
+    label: 'Base sin márgenes (NFC + QR)',
+    subtitle: '4 tarjetas pegadas con línea punteada, ícono NFC y QR',
     url: '/templates/resenas-google-nfc.pdf',
     fileTag: 'NFC',
     // Coordenadas exactas medidas sobre "Diseño definitivo con imagen NFC (1).pdf" (595 x 842 pt)
@@ -57,6 +74,7 @@ const TEMPLATE_OPTIONS = {
   },
   classic: {
     id: 'classic',
+    type: 'pdf',
     label: 'Base anterior (Solo QR)',
     subtitle: 'Plantilla anterior sin ícono NFC lateral',
     url: '/templates/resenas-google.pdf',
@@ -95,7 +113,7 @@ export default function BatchQrPdfModal({
   tarjetas,
   baseUrl,
 }) {
-  const [templateKey, setTemplateKey] = useState('nfc');
+  const [templateKey, setTemplateKey] = useState('nfc_margin');
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState('');
   const [markOpacity, setMarkOpacity] = useState(0.75);
@@ -136,7 +154,7 @@ export default function BatchQrPdfModal({
 
   if (!isOpen) return null;
 
-  const activeTemplate = TEMPLATE_OPTIONS[templateKey] || TEMPLATE_OPTIONS.nfc;
+  const activeTemplate = TEMPLATE_OPTIONS[templateKey] || TEMPLATE_OPTIONS.nfc_margin;
   const validacion = validarLoteResenasGoogle(lote, sortedCards);
 
   const selectedCards = sortedCards.filter((card, idx) =>
@@ -191,9 +209,21 @@ export default function BatchQrPdfModal({
       }
 
       const templateBytes = await templateRes.arrayBuffer();
-      const srcDoc = await PDFDocument.load(templateBytes);
       const outDoc = await PDFDocument.create();
       const font = await outDoc.embedFont(StandardFonts.CourierBold);
+
+      let srcDoc = null;
+      let bgImage = null;
+
+      if (activeTemplate.type === 'image') {
+        const headerBytes = new Uint8Array(templateBytes);
+        const isPng = headerBytes[0] === 0x89 && headerBytes[1] === 0x50;
+        bgImage = isPng
+          ? await outDoc.embedPng(templateBytes)
+          : await outDoc.embedJpg(templateBytes);
+      } else {
+        srcDoc = await PDFDocument.load(templateBytes);
+      }
 
       const registeredNumbers = [];
       let cleanBase = String(baseUrl || '').trim();
@@ -203,8 +233,17 @@ export default function BatchQrPdfModal({
 
       for (let pageIdx = 0; pageIdx < totalHojas; pageIdx++) {
         setProgress(`Procesando hoja ${pageIdx + 1} de ${totalHojas}...`);
-        const [copiedPage] = await outDoc.copyPages(srcDoc, [0]);
-        outDoc.addPage(copiedPage);
+        let targetPage;
+
+        if (activeTemplate.type === 'image') {
+          const [pw, ph] = activeTemplate.pageSize;
+          targetPage = outDoc.addPage([pw, ph]);
+          targetPage.drawImage(bgImage, { x: 0, y: 0, width: pw, height: ph });
+        } else {
+          const [copiedPage] = await outDoc.copyPages(srcDoc, [0]);
+          outDoc.addPage(copiedPage);
+          targetPage = copiedPage;
+        }
 
         const slice = selectedCards.slice(pageIdx * 4, pageIdx * 4 + 4);
 
@@ -230,7 +269,7 @@ export default function BatchQrPdfModal({
           const finalQrY = slot.qrY + Number(offsetY || 0);
 
           // Estampar QR centrado dentro de los 4 corchetes
-          copiedPage.drawImage(qrImage, {
+          targetPage.drawImage(qrImage, {
             x: finalQrX,
             y: finalQrY,
             width: slot.qrSize,
@@ -244,7 +283,7 @@ export default function BatchQrPdfModal({
           const markX = slot.markX + Number(offsetX || 0);
           const markY = slot.markY + Number(offsetY || 0);
 
-          copiedPage.drawText(label, {
+          targetPage.drawText(label, {
             x: markX - textWidth,
             y: markY,
             size: fontSize,
@@ -291,7 +330,7 @@ export default function BatchQrPdfModal({
         <div className="flex items-start justify-between border-b border-zinc-800 pb-3.5">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-              Impresión A4 (4 tarjetas por hoja)
+              Impresión por lote (4 tarjetas por hoja)
             </span>
             <h2 className="text-lg font-bold text-zinc-100 mt-0.5">
               {lote?.name ?? lote?.nombre}
@@ -317,7 +356,7 @@ export default function BatchQrPdfModal({
               <span className="block text-xs font-semibold text-zinc-200">
                 Diseño de plantilla base
               </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2">
                 {Object.values(TEMPLATE_OPTIONS).map((tpl) => {
                   const isSelected = templateKey === tpl.id;
                   return (
@@ -438,7 +477,7 @@ export default function BatchQrPdfModal({
                 • <strong>Tarjetas seleccionadas:</strong> {selectedCards.length} de {sortedCards.length}
               </p>
               <p>
-                • <strong>Hojas A4 a generar:</strong> {totalHojas} página(s)
+                • <strong>Hojas a generar:</strong> {totalHojas} página(s)
               </p>
               {selectedCards.length > 0 && (
                 <p>
