@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import QRCode from 'qrcode';
 import BatchQrPdfModal, { validarLoteResenasGoogle } from '@/components/BatchQrPdfModal';
-import BankTransferManagerModal from '../components/BankTransferManagerModal';
+import BankTransferManagerModal from '@/components/BankTransferManagerModal';
 
 export default function AdminDashboard() {
   const [authenticated, setAuthenticated] = useState(null);
@@ -46,33 +46,26 @@ export default function AdminDashboard() {
   const [batchQuantity, setBatchQuantity] = useState(10);
   const [batchName, setBatchName] = useState('');
   const [creatingBatch, setCreatingBatch] = useState(false);
-  const [bankModalOpen, setBankModalOpen] = useState(false);
 
   const [showNewFolderModal, setShowNewFolderModal] = useState(false);
-  const [bankModalOpen, setBankModalOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [selectionMode, setSelectionMode] = useState(false);
-  const [bankModalOpen, setBankModalOpen] = useState(false);
   const [selectedCardIds, setSelectedCardIds] = useState([]);
   const [visibleLimit, setVisibleLimit] = useState(50);
   const [bulkUpdatingFolder, setBulkUpdatingFolder] = useState(false);
-  const [bankModalOpen, setBankModalOpen] = useState(false);
   const [targetMoveFolderId, setTargetMoveFolderId] = useState('');
   const [newInlineFolderName, setNewInlineFolderName] = useState('');
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
-  const [bankModalOpen, setBankModalOpen] = useState(false);
 
   const [editingCountsCard, setEditingCountsCard] = useState(null);
   const [editQrValue, setEditQrValue] = useState(0);
   const [editNfcValue, setEditNfcValue] = useState(0);
   const [savingCounts, setSavingCounts] = useState(false);
-  const [bankModalOpen, setBankModalOpen] = useState(false);
 
   const [newId, setNewId] = useState('');
   const [newClient, setNewClient] = useState('');
 
   const [showSettingsModal, setShowSettingsModal] = useState(false);
-  const [bankModalOpen, setBankModalOpen] = useState(false);
   const [editTemplate, setEditTemplate] = useState('');
   const [editCategories, setEditCategories] = useState([]);
   const [newCatInput, setNewCatInput] = useState('');
@@ -80,7 +73,6 @@ export default function AdminDashboard() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);
-  const [bankModalOpen, setBankModalOpen] = useState(false);
 
   const baseUrl =
     process.env.NEXT_PUBLIC_BASE_URL ||
@@ -678,6 +670,13 @@ export default function AdminDashboard() {
               âš™ï¸ ConfiguraciÃ³n
             </button>
             <button
+              type="button"
+              onClick={() => setBankModalOpen(true)}
+              className="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer"
+            >
+              Datos Bancarios (QR / NFC)
+            </button>
+            <button
               onClick={() => setShowBatchModal(true)}
               className="bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-semibold px-3.5 py-2 rounded-lg transition"
             >
@@ -1028,7 +1027,6 @@ export default function AdminDashboard() {
                     >
                       ðŸ–¨ï¸ Generar Lote QR (Google)
                     </button>
-            <button type="button" onClick={() => setBankModalOpen(true)} className="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">Datos Bancarios (QR / NFC)</button>
                   );
                 })()}
 
@@ -1797,7 +1795,6 @@ export default function AdminDashboard() {
       )}
 
       {currentFolderObj && (
-        <BankTransferManagerModal isOpen={bankModalOpen} onClose={() => setBankModalOpen(false)} />
       <BatchQrPdfModal
           isOpen={pdfModalOpen}
           onClose={() => setPdfModalOpen(false)}

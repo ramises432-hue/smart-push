@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useParams } from 'next/navigation';
 import { createClient } from '@supabase/supabase-js';
 import { BankVectorLogo, getBankById, formatClabeDisplay } from '../../../lib/mexicoBanks';
@@ -50,7 +50,7 @@ function CopyFieldCard({ label, displayValue, copyValue, highlight = false, bran
   );
 }
 
-export default function DatosBancariosPublicPage() {
+function DatosBancariosContent() {
   const params = useParams();
   const slug = String(params?.slug ?? '');
   const [record, setRecord] = useState(null);
@@ -159,5 +159,13 @@ export default function DatosBancariosPublicPage() {
         </button>
       </main>
     </div>
+  );
+}
+
+export default function DatosBancariosPublicPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white flex items-center justify-center text-xs text-zinc-500">Cargando...</div>}>
+      <DatosBancariosContent />
+    </Suspense>
   );
 }
