@@ -18,15 +18,14 @@ export default function AdminDashboard() {
     year: { total: 0, qr: 0, nfc: 0 },
   });
 
-  // Periodo individual dentro de cada recuadro de mÃ©trica ('week' | 'month' | 'year')
   const [usosPeriod, setUsosPeriod] = useState('month');
   const [qrPeriod, setQrPeriod] = useState('month');
   const [nfcPeriod, setNfcPeriod] = useState('month');
 
   const [settings, setSettings] = useState({
     whatsapp_template:
-      'Â¡Hola {cliente}! Te comparto el resumen mensual de tu cartel Smart Push (#{id}): este mes recibiÃ³ {total} interacciones ({qr} por cÃ³digo QR y {nfc} por toque NFC) directo hacia tu enlace.',
-    categories: ['ReseÃ±as Google', 'MenÃº Digital', 'Instagram', 'WhatsApp'],
+      '\u00a1Hola {cliente}! Te comparto el resumen mensual de tu cartel Smart Push (#{id}): este mes recibi\u00f3 {total} interacciones ({qr} por c\u00f3digo QR y {nfc} por toque NFC) directo hacia tu enlace.',
+    categories: ['Rese\u00f1as Google', 'Men\u00fa Digital', 'Instagram', 'WhatsApp'],
   });
 
   const [loading, setLoading] = useState(true);
@@ -131,7 +130,7 @@ export default function AdminDashboard() {
       setPassword('');
       fetchDashboard();
     } else {
-      setAuthError('ContraseÃ±a incorrecta');
+      setAuthError('Contrase\u00f1a incorrecta');
     }
   };
 
@@ -203,7 +202,7 @@ export default function AdminDashboard() {
   const handleDeleteFolder = async (folder) => {
     if (
       !window.confirm(
-        `Â¿Eliminar la carpeta "${folder.name}"? Tus fichas no se borran, quedarÃ¡n en "Todas las Fichas".`
+        `\u00bfEliminar la carpeta "${folder.name}"? Tus fichas no se borran, quedar\u00e1n en "Todas las Fichas".`
       )
     ) {
       return;
@@ -228,7 +227,7 @@ export default function AdminDashboard() {
         action: 'batch',
         quantity: batchQuantity,
         batch_name: batchName,
-        category: settings.categories[0] || 'ReseÃ±as Google',
+        category: settings.categories[0] || 'Rese\u00f1as Google',
       }),
     });
     const data = await res.json();
@@ -237,7 +236,7 @@ export default function AdminDashboard() {
       setShowBatchModal(false);
       setBatchName('');
       showToast(
-        `Lote creado (#${String(data.start).padStart(3, '0')} â€“ #${String(
+        `Lote creado (#${String(data.start).padStart(3, '0')} \u2013 #${String(
           data.end
         ).padStart(3, '0')})`
       );
@@ -260,7 +259,7 @@ export default function AdminDashboard() {
         id: newId,
         client_name: newClient,
         folder_id: targetFolder,
-        category: settings.categories[0] || 'ReseÃ±as Google',
+        category: settings.categories[0] || 'Rese\u00f1as Google',
       }),
     });
     if (res.ok) {
@@ -481,7 +480,7 @@ export default function AdminDashboard() {
   const handleSaveSettings = async (e) => {
     e.preventDefault();
     if (newPassword && newPassword !== confirmPassword) {
-      showToast('Las contraseÃ±as nuevas no coinciden');
+      showToast('Las contrase\u00f1as nuevas no coinciden');
       return;
     }
     setSavingSettings(true);
@@ -508,7 +507,7 @@ export default function AdminDashboard() {
       categories: editCategories,
     });
     setShowSettingsModal(false);
-    showToast('ConfiguraciÃ³n guardada');
+    showToast('Configuraci\u00f3n guardada');
   };
 
   const formatWhatsappReport = (card) =>
@@ -577,13 +576,13 @@ export default function AdminDashboard() {
           </div>
           <div>
             <label className="block text-xs text-zinc-400 mb-1.5">
-              ContraseÃ±a de administrador
+              {'Contrase\u00f1a de administrador'}
             </label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+              placeholder={'\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'}
               className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500"
               required
             />
@@ -606,14 +605,14 @@ export default function AdminDashboard() {
   const inactiveCount = cards.length - activeCount;
 
   const getPeriodText = (p) =>
-    p === 'week' ? 'esta semana' : p === 'year' ? 'este aÃ±o' : 'este mes';
+    p === 'week' ? 'esta semana' : p === 'year' ? 'este a\u00f1o' : 'este mes';
 
   const renderPeriodTabs = (value, onChange) => (
     <div className="inline-flex bg-zinc-950 border border-zinc-800 rounded-lg p-0.5 mt-2.5">
       {[
         { id: 'week', label: 'Semana' },
         { id: 'month', label: 'Mes' },
-        { id: 'year', label: 'AÃ±o' },
+        { id: 'year', label: 'A\u00f1o' },
       ].map((tab) => (
         <button
           key={tab.id}
@@ -641,8 +640,7 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* BARRA SUPERIOR */}
-      <header className="border-b border-zinc-800 bg-zinc-900/70  sticky top-0 z-30">
+      <header className="border-b border-zinc-800 bg-zinc-900/70 sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <button
             onClick={() => {
@@ -657,17 +655,18 @@ export default function AdminDashboard() {
             <div>
               <h1 className="font-bold text-lg leading-none">Smart Push</h1>
               <p className="text-xs text-zinc-400 mt-1">
-                GestiÃ³n dinÃ¡mica QR + NFC
+                {'Gesti\u00f3n din\u00e1mica QR + NFC'}
               </p>
             </div>
           </button>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
+              type="button"
               onClick={openSettingsModal}
-              className="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-medium px-3.5 py-2 rounded-lg border border-zinc-700 transition"
+              className="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 text-xs font-medium px-3.5 py-2 rounded-lg border border-zinc-700 transition cursor-pointer"
             >
-              âš™ï¸ ConfiguraciÃ³n
+              {'\u2699\uFE0F Configuraci\u00f3n'}
             </button>
             <button
               type="button"
@@ -677,14 +676,16 @@ export default function AdminDashboard() {
               Datos Bancarios (QR / NFC)
             </button>
             <button
+              type="button"
               onClick={() => setShowBatchModal(true)}
-              className="bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-semibold px-3.5 py-2 rounded-lg transition"
+              className="bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-semibold px-3.5 py-2 rounded-lg transition cursor-pointer"
             >
               + Generar Lote
             </button>
             <button
+              type="button"
               onClick={handleLogout}
-              className="text-xs text-zinc-400 hover:text-zinc-200 px-2.5 py-2"
+              className="text-xs text-zinc-400 hover:text-zinc-200 px-2.5 py-2 cursor-pointer"
             >
               Salir
             </button>
@@ -693,9 +694,7 @@ export default function AdminDashboard() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 pt-6 space-y-6">
-        {/* RECUADROS DE MÃ‰TRICAS GLOBALES */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {/* Cuadro 1: Tarjetas activas y no activadas */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex flex-col justify-between">
             <div>
               <p className="text-xs text-zinc-400">Tarjetas activas</p>
@@ -716,7 +715,6 @@ export default function AdminDashboard() {
             </p>
           </div>
 
-          {/* Cuadro 2: Usos con selector Semana / Mes / AÃ±o dentro del cuadro */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex flex-col justify-between">
             <div>
               <p className="text-xs text-zinc-400">
@@ -729,7 +727,6 @@ export default function AdminDashboard() {
             <div>{renderPeriodTabs(usosPeriod, setUsosPeriod)}</div>
           </div>
 
-          {/* Cuadro 3: Escaneos QR con selector Semana / Mes / AÃ±o e Ã­cono de engranaje */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex flex-col justify-between">
             <div className="flex items-start justify-between">
               <div>
@@ -747,13 +744,12 @@ export default function AdminDashboard() {
                 title="Modificar conteos de escaneos QR"
                 className="text-xs text-zinc-400 hover:text-amber-400 bg-zinc-950 border border-zinc-800 px-2 py-1 rounded-md transition"
               >
-                âš™ï¸
+                {'\u2699\uFE0F'}
               </button>
             </div>
             <div>{renderPeriodTabs(qrPeriod, setQrPeriod)}</div>
           </div>
 
-          {/* Cuadro 4: Toques NFC con selector Semana / Mes / AÃ±o e Ã­cono de engranaje */}
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 flex flex-col justify-between">
             <div className="flex items-start justify-between">
               <div>
@@ -771,20 +767,19 @@ export default function AdminDashboard() {
                 title="Modificar conteos de toques NFC"
                 className="text-xs text-zinc-400 hover:text-amber-400 bg-zinc-950 border border-zinc-800 px-2 py-1 rounded-md transition"
               >
-                âš™ï¸
+                {'\u2699\uFE0F'}
               </button>
             </div>
             <div>{renderPeriodTabs(nfcPeriod, setNfcPeriod)}</div>
           </div>
         </section>
 
-        {/* BARRA DE BÃšSQUEDA PERMANENTE */}
         <div className="relative">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="ðŸ” Barra de bÃºsqueda: escribe #ID, nombre de local o URL..."
+            placeholder={'\uD83D\uDD0D Barra de b\u00fasqueda: escribe #ID, nombre de local o URL...'}
             className="w-full bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-amber-500 shadow-sm"
           />
           {search && (
@@ -792,12 +787,11 @@ export default function AdminDashboard() {
               onClick={() => setSearch('')}
               className="absolute right-4 top-3 text-xs text-zinc-400 hover:text-zinc-200"
             >
-              Limpiar âœ•
+              {'Limpiar \u2715'}
             </button>
           )}
         </div>
 
-        {/* VISTA PORTADA: CUADRÃCULA DE CARPETAS */}
         {activeView === 'HOME' && !isSearchingFromHome ? (
           <section className="space-y-3">
             <div className="flex items-center justify-between">
@@ -818,7 +812,7 @@ export default function AdminDashboard() {
                   className="bg-zinc-900 hover:bg-zinc-900/80 border border-zinc-800 hover:border-amber-500/60 rounded-2xl p-5 text-left transition flex flex-col justify-between min-h-[155px] group"
                 >
                   <div className="flex items-start justify-between">
-                    <span className="text-2xl">ðŸ—‚ï¸</span>
+                    <span className="text-2xl">{'\uD83D\uDDC2\uFE0F'}</span>
                     <span className="text-xs font-mono bg-amber-500/15 text-amber-400 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
                       {cards.length} fichas
                     </span>
@@ -853,7 +847,7 @@ export default function AdminDashboard() {
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <span className="text-2xl">ðŸ“</span>
+                          <span className="text-2xl">{'\uD83D\uDCC1'}</span>
                           <span className="text-xs font-mono bg-zinc-800 text-zinc-200 px-2.5 py-0.5 rounded-full">
                             No. de fichas: {folderCards.length}
                           </span>
@@ -903,7 +897,7 @@ export default function AdminDashboard() {
                                 title="Modificar nombre de la carpeta"
                                 className="text-xs text-zinc-500 hover:text-amber-400 px-1"
                               >
-                                âš™ï¸
+                                {'\u2699\uFE0F'}
                               </button>
                             </div>
                           )}
@@ -956,7 +950,6 @@ export default function AdminDashboard() {
             )}
           </section>
         ) : (
-          /* VISTA INTERNA DE FICHAS */
           <section className="space-y-4">
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -967,14 +960,14 @@ export default function AdminDashboard() {
                   }}
                   className="bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold px-3 py-2 rounded-xl border border-zinc-700 transition"
                 >
-                  â† Carpetas
+                  {'\u2190 Carpetas'}
                 </button>
                 <h2 className="font-bold text-base">
                   {isSearchingFromHome
-                    ? `Resultados de bÃºsqueda (${visibleCards.length})`
+                    ? `Resultados de b\u00fasqueda (${visibleCards.length})`
                     : activeView === 'ALL'
                     ? `Todas las Fichas (${visibleCards.length})`
-                    : `ðŸ“ ${currentFolderObj?.name || 'Carpeta'} (${
+                    : `\uD83D\uDCC1 ${currentFolderObj?.name || 'Carpeta'} (${
                         visibleCards.length
                       })`}
                 </h2>
@@ -996,7 +989,7 @@ export default function AdminDashboard() {
                     }`}
                   >
                     <span>
-                      {selectionMode ? 'âœ“ Modo Seleccionados' : 'â˜‘ï¸ Seleccionar / Agregar'}
+                      {selectionMode ? '\u2713 Modo Seleccionados' : '\u2611\uFE0F Seleccionar / Agregar'}
                     </span>
                     {selectionMode && selectedCardIds.length > 0 && (
                       <span className="bg-zinc-950 text-amber-400 font-mono text-[11px] px-1.5 rounded">
@@ -1025,7 +1018,7 @@ export default function AdminDashboard() {
                       }
                       className="bg-amber-500 hover:bg-amber-400 disabled:bg-zinc-800 disabled:text-zinc-500 disabled:border-zinc-700 disabled:cursor-not-allowed text-zinc-950 font-semibold text-xs px-3.5 py-2 rounded-xl border border-transparent transition"
                     >
-                      ðŸ–¨ï¸ Generar Lote QR (Google)
+                      {'\uD83D\uDDA8\uFE0F Generar Lote QR (Google)'}
                     </button>
                   );
                 })()}
@@ -1048,13 +1041,13 @@ export default function AdminDashboard() {
                   onChange={(e) => setSortBy(e.target.value)}
                   className="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-amber-400 font-medium focus:outline-none focus:border-amber-500"
                 >
-                  <option value="id_asc">Orden: # NÃºmero (001â†’999)</option>
-                  <option value="id_desc">Orden: # NÃºmero (999â†’001)</option>
-                  <option value="date_desc">Fecha/Hora: MÃ¡s recientes</option>
-                  <option value="date_asc">Fecha/Hora: MÃ¡s antiguas</option>
-                  <option value="client_asc">Local (A â†’ Z)</option>
+                  <option value="id_asc">{'Orden: # N\u00famero (001\u2192999)'}</option>
+                  <option value="id_desc">{'Orden: # N\u00famero (999\u2192001)'}</option>
+                  <option value="date_desc">{'Fecha/Hora: M\u00e1s recientes'}</option>
+                  <option value="date_asc">{'Fecha/Hora: M\u00e1s antiguas'}</option>
+                  <option value="client_asc">{'Local (A \u2192 Z)'}</option>
                   <option value="category_asc">Tipo de tarjeta</option>
-                  <option value="usage_desc">MÃ¡s usos (Mes)</option>
+                  <option value="usage_desc">{'M\u00e1s usos (Mes)'}</option>
                 </select>
               </div>
             </div>
@@ -1094,7 +1087,7 @@ export default function AdminDashboard() {
                     <option value="__NEW__">+ Crear nueva carpeta...</option>
                     {folders.map((f) => (
                       <option key={f.id} value={f.id}>
-                        ðŸ“ {f.name}
+                        {`\uD83D\uDCC1 ${f.name}`}
                       </option>
                     ))}
                   </select>
@@ -1132,7 +1125,7 @@ export default function AdminDashboard() {
                     }}
                     className="text-xs text-zinc-500 hover:text-zinc-200 px-2 py-1.5"
                   >
-                    âœ•
+                    {'\u2715'}
                   </button>
                 </div>
               </div>
@@ -1188,7 +1181,7 @@ export default function AdminDashboard() {
                     title="Salir del modo seleccionados"
                     className="text-xs text-zinc-500 hover:text-zinc-200 px-2 py-1.5"
                   >
-                    âœ•
+                    {'\u2715'}
                   </button>
                 </div>
               </div>
@@ -1223,7 +1216,7 @@ export default function AdminDashboard() {
             {visibleCards.length === 0 ? (
               <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-10 text-center">
                 <p className="text-zinc-400 text-sm">
-                  No hay fichas en esta vista todavÃ­a.
+                  {'No hay fichas en esta vista todav\u00eda.'}
                 </p>
               </div>
             ) : (
@@ -1337,7 +1330,7 @@ export default function AdminDashboard() {
                                 e.target.value
                               )
                             }
-                            placeholder="Pega aquÃ­ el link de Google Reviews, menÃº o red social..."
+                            placeholder={'Pega aqu\u00ed el link de Google Reviews, men\u00fa o red social...'}
                             className="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:border-amber-500"
                           />
                           <button
@@ -1363,7 +1356,7 @@ export default function AdminDashboard() {
                             <option value="">+ Agregar a una carpeta...</option>
                             {folders.map((f) => (
                               <option key={f.id} value={f.id}>
-                                ðŸ“ {f.name}
+                                {`\uD83D\uDCC1 ${f.name}`}
                               </option>
                             ))}
                           </select>
@@ -1395,11 +1388,11 @@ export default function AdminDashboard() {
                               title="Modificar conteos QR / NFC"
                               className="text-xs text-zinc-400 hover:text-amber-400"
                             >
-                              âš™ï¸
+                              {'\u2699\uFE0F'}
                             </button>
                           </div>
                           <p className="text-[11px] text-zinc-500">
-                            {card.stats.qr} QR Â· {card.stats.nfc} NFC
+                            {`${card.stats.qr} QR \u00b7 ${card.stats.nfc} NFC`}
                           </p>
                         </div>
 
@@ -1408,7 +1401,7 @@ export default function AdminDashboard() {
                             <button
                               onClick={() => handleDownloadSvg(card.id)}
                               className="bg-zinc-800 hover:bg-zinc-700 text-xs px-2.5 py-1.5 rounded-lg border border-zinc-700 transition"
-                              title="Descargar QR vectorial para impresiÃ³n"
+                              title={'Descargar QR vectorial para impresi\u00f3n'}
                             >
                               QR (.svg)
                             </button>
@@ -1445,7 +1438,7 @@ export default function AdminDashboard() {
                       onClick={() => setVisibleLimit((prev) => prev + 50)}
                       className="bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-amber-400 px-5 py-2.5 rounded-xl transition"
                     >
-                      Mostrar mÃ¡s fichas ({visibleLimit} de {visibleCards.length})
+                      {`Mostrar m\u00e1s fichas (${visibleLimit} de ${visibleCards.length})`}
                     </button>
                   </div>
                 )}
@@ -1455,9 +1448,8 @@ export default function AdminDashboard() {
         )}
       </main>
 
-      {/* MODAL 1: GENERAR LOTE */}
       {showBatchModal && (
-        <div className="fixed inset-0 z-50 bg-black/75  flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <form
             onSubmit={handleCreateBatch}
             className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
@@ -1469,7 +1461,7 @@ export default function AdminDashboard() {
                 onClick={() => setShowBatchModal(false)}
                 className="text-zinc-400 hover:text-zinc-200 text-sm"
               >
-                âœ•
+                {'\u2715'}
               </button>
             </div>
 
@@ -1490,13 +1482,13 @@ export default function AdminDashboard() {
 
             <div>
               <label className="block text-xs text-zinc-400 mb-1">
-                Nombre del lote (se crearÃ¡ su carpeta automÃ¡ticamente)
+                {'Nombre del lote (se crear\u00e1 su carpeta autom\u00e1ticamente)'}
               </label>
               <input
                 type="text"
                 value={batchName}
                 onChange={(e) => setBatchName(e.target.value)}
-                placeholder="Ej. CafeterÃ­a San JosÃ© o Lote Centro"
+                placeholder={'Ej. Cafeter\u00eda San Jos\u00e9 o Lote Centro'}
                 className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-500"
                 required
               />
@@ -1513,9 +1505,8 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* MODAL 2: AGREGAR CARPETA */}
       {showNewFolderModal && (
-        <div className="fixed inset-0 z-50 bg-black/75  flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <form
             onSubmit={handleCreateFolder}
             className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl"
@@ -1527,7 +1518,7 @@ export default function AdminDashboard() {
                 onClick={() => setShowNewFolderModal(false)}
                 className="text-zinc-400 hover:text-zinc-200 text-sm"
               >
-                âœ•
+                {'\u2715'}
               </button>
             </div>
             <input
@@ -1549,23 +1540,22 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* MODAL 3: MODIFICAR CONTEOS DE ESCANEOS QR / TOQUES NFC */}
       {editingCountsCard && (
-        <div className="fixed inset-0 z-50 bg-black/75  flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <form
             onSubmit={handleSaveCounts}
             className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold">
-                Modificar conteos â€” Ficha #{editingCountsCard.id}
+                {`Modificar conteos \u2014 Ficha #${editingCountsCard.id}`}
               </h2>
               <button
                 type="button"
                 onClick={() => setEditingCountsCard(null)}
                 className="text-zinc-400 hover:text-zinc-200 text-sm"
               >
-                âœ•
+                {'\u2715'}
               </button>
             </div>
 
@@ -1583,7 +1573,7 @@ export default function AdminDashboard() {
               >
                 {cards.map((c) => (
                   <option key={c.id} value={c.id}>
-                    #{c.id} â€” {c.client_name}
+                    {`#${c.id} \u2014 ${c.client_name}`}
                   </option>
                 ))}
               </select>
@@ -1639,27 +1629,26 @@ export default function AdminDashboard() {
         </div>
       )}
 
-      {/* MODAL 4: CONFIGURACIÃ“N */}
       {showSettingsModal && (
-        <div className="fixed inset-0 z-50 bg-black/75  flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 overflow-y-auto">
           <form
             onSubmit={handleSaveSettings}
             className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-2xl w-full p-6 space-y-6 shadow-2xl my-8"
           >
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-              <h2 className="text-lg font-bold">âš™ï¸ ConfiguraciÃ³n del Sistema</h2>
+              <h2 className="text-lg font-bold">{'\u2699\uFE0F Configuraci\u00f3n del Sistema'}</h2>
               <button
                 type="button"
                 onClick={() => setShowSettingsModal(false)}
                 className="text-zinc-400 hover:text-zinc-200 text-sm"
               >
-                Cerrar âœ•
+                {'Cerrar \u2715'}
               </button>
             </div>
 
             <div className="space-y-2.5">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-                1. Tipos de tarjeta (CategorÃ­as)
+                {'1. Tipos de tarjeta (Categor\u00edas)'}
               </h3>
               <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
                 {editCategories.map((cat, idx) => (
@@ -1747,28 +1736,28 @@ export default function AdminDashboard() {
 
             <div className="space-y-2.5 pt-3 border-t border-zinc-800">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-amber-400">
-                3. Cambiar contraseÃ±a de acceso
+                {'3. Cambiar contrase\u00f1a de acceso'}
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                 <input
                   type="password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="ContraseÃ±a actual"
+                  placeholder={'Contrase\u00f1a actual'}
                   className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs"
                 />
                 <input
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Nueva contraseÃ±a"
+                  placeholder={'Nueva contrase\u00f1a'}
                   className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs"
                 />
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Repetir nueva contraseÃ±a"
+                  placeholder={'Repetir nueva contrase\u00f1a'}
                   className="bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs"
                 />
               </div>
@@ -1787,15 +1776,21 @@ export default function AdminDashboard() {
                 disabled={savingSettings}
                 className="bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs px-5 py-2.5 rounded-xl"
               >
-                {savingSettings ? 'Guardando...' : 'Guardar configuraciÃ³n'}
+                {savingSettings ? 'Guardando...' : 'Guardar configuraci\u00f3n'}
               </button>
             </div>
           </form>
         </div>
       )}
 
+      <BankTransferManagerModal
+        isOpen={bankModalOpen}
+        onClose={() => setBankModalOpen(false)}
+        baseUrl={baseUrl}
+      />
+
       {currentFolderObj && (
-      <BatchQrPdfModal
+        <BatchQrPdfModal
           isOpen={pdfModalOpen}
           onClose={() => setPdfModalOpen(false)}
           lote={currentFolderObj}

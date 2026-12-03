@@ -2,14 +2,7 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import { useParams } from 'next/navigation';
-import { createClient } from '@supabase/supabase-js';
 import { BankVectorLogo, getBankById, formatClabeDisplay } from '../../../lib/mexicoBanks';
-
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  return url && key ? createClient(url, key) : null;
-}
 
 function CopyFieldCard({ label, displayValue, copyValue, highlight = false, brandColor = '#111827' }) {
   const [copied, setCopied] = useState(false);
@@ -44,7 +37,7 @@ function CopyFieldCard({ label, displayValue, copyValue, highlight = false, bran
         style={{ backgroundColor: copied ? '#16A34A' : brandColor }}
         className="shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white active:scale-95 transition cursor-pointer"
       >
-        {copied ? '¡Copiado!' : 'Copiar'}
+        {copied ? '\u00a1Copiado!' : 'Copiar'}
       </button>
     </div>
   );
@@ -60,16 +53,16 @@ function DatosBancariosContent() {
   useEffect(() => {
     let active = true;
     async function load() {
-      const supabase = getSupabase();
-      if (!supabase || !slug) {
+      if (!slug) {
         if (active) setLoading(false);
         return;
       }
-      const { data } = await supabase.from('bank_messages').select('*').eq('slug', slug).maybeSingle();
-      if (active) {
-        if (data) setRecord(data);
-        setLoading(false);
-      }
+      try {
+        const res = await fetch(`/api/bank-messages?slug=${encodeURIComponent(slug)}`);
+        const data = await res.json();
+        if (active && data?.item) setRecord(data.item);
+      } catch {}
+      if (active) setLoading(false);
     }
     load();
     return () => { active = false; };
@@ -155,7 +148,7 @@ function DatosBancariosContent() {
         </section>
 
         <button type="button" onClick={handleCopyAll} className="w-full py-3 px-4 rounded-2xl border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 text-zinc-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
-          {copiedAll ? '✓ Todos los datos copiados' : 'Copiar todos los datos juntos'}
+          {copiedAll ? '\u2713 Todos los datos copiados' : 'Copiar todos los datos juntos'}
         </button>
       </main>
     </div>
