@@ -43,8 +43,8 @@ export async function POST(request) {
 
     const supabase = getSupabase();
     const body = await request.json();
-    const payload = {
-      slug: String(body.slug || '').trim(),
+
+    const baseFields = {
       title: String(body.title || '').trim(),
       custom_message: String(body.custom_message || '').trim(),
       hero_image: String(body.hero_image || ''),
@@ -57,11 +57,39 @@ export async function POST(request) {
       updated_at: new Date().toISOString(),
     };
 
-    const query = body.id
-      ? supabase.from('bank_messages').update(payload).eq('id', body.id).select().single()
-      : supabase.from('bank_messages').insert(payload).select().single();
+    if (body.id) {
+      // Nunca sobrescribir el slug al editar para mantener QR y NFC permanentes
+      const { data, error } = await supabase
+        .from('bank_messages')
+        .update(baseFields)
+        .eq('id', body.id)
+        .select()
+        .single();
 
-    const { data, error } = await query;
+      if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+      return NextResponse.json({ ok: true, item: data });
+    }
+
+    const cleanSlug = String(body.slug || '').trim();
+    const { data: existing } = await supabase
+      .from('bank_messages')
+      .select('id')
+      .eq('slug', cleanSlug)
+      .maybeSingle();
+
+    if (existing) {
+      return NextResponse.json(
+        { error: 'Ese enlace ya existe. Selecci\u00f3nalo arriba para editarlo o usa otro nombre.' },
+        { status: 400 }
+      );
+    }
+
+    const { data, error } = await supabase
+      .from('bank_messages')
+      .insert({ slug: cleanSlug, ...baseFields })
+      .select()
+      .single();
+
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     return NextResponse.json({ ok: true, item: data });
   } catch (err) {

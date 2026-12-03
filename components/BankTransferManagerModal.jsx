@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import QRCode from 'qrcode';
 import { MEXICO_BANKS, BankVectorLogo, getBankById, detectBankFromClabe, formatClabeDisplay } from '../lib/mexicoBanks';
 
@@ -31,7 +31,10 @@ function compressImage(file) {
 
 export default function BankTransferManagerModal({ isOpen, onClose, baseUrl = 'https://smart-push.vercel.app' }) {
   const [items, setItems] = useState([]);
+  const [searchFilter, setSearchFilter] = useState('');
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteConfirmItem, setDeleteConfirmItem] = useState(null);
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [editingId, setEditingId] = useState(null);
@@ -62,8 +65,23 @@ export default function BankTransferManagerModal({ isOpen, onClose, baseUrl = 'h
       loadMessages();
       setStatusMsg('');
       setErrorMsg('');
+      setDeleteConfirmItem(null);
     }
   }, [isOpen]);
+
+  const filteredItems = useMemo(() => {
+    const q = searchFilter.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter((item) => {
+      const bank = getBankById(item.bank_id);
+      return (
+        (item.title || '').toLowerCase().includes(q) ||
+        (item.beneficiary_name || '').toLowerCase().includes(q) ||
+        (item.slug || '').toLowerCase().includes(q) ||
+        (bank.name || '').toLowerCase().includes(q)
+      );
+    });
+  }, [items, searchFilter]);
 
   if (!isOpen) return null;
 
@@ -105,7 +123,7 @@ export default function BankTransferManagerModal({ isOpen, onClose, baseUrl = 'h
     e.preventDefault();
     setErrorMsg('');
     setStatusMsg('');
-    const finalSlug = slugifyText(slug || title || beneficiaryName);
+    const finalSlug = editingId ? slug : slugifyText(slug || title || beneficiaryName);
     if (!finalSlug || !beneficiaryName.trim() || clabe.replace(/\D/g, '').length < 10) {
       setErrorMsg('Completa el enlace, beneficiario y CLABE (18 d\u00edgitos).');
       return;
@@ -138,7 +156,11 @@ export default function BankTransferManagerModal({ isOpen, onClose, baseUrl = 'h
       }
       setEditingId(data.item.id);
       setSlug(data.item.slug);
-      setStatusMsg(`\u2713 Guardado: ${cleanBase}/datos/${data.item.slug}`);
+      setStatusMsg(
+        editingId
+          ? `\u2713 Cambios guardados. Tu QR y NFC siguen funcionando en: ${cleanBase}/datos/${data.item.slug}`
+          : `\u2713 P\u00e1gina creada y activa: ${cleanBase}/datos/${data.item.slug}`
+      );
       loadMessages();
     } catch (err) {
       setSaving(false);
@@ -146,12 +168,24 @@ export default function BankTransferManagerModal({ isOpen, onClose, baseUrl = 'h
     }
   };
 
-  const handleDelete = async (item) => {
-    if (!window.confirm(`\u00bfEliminar la p\u00e1gina "/datos/${item.slug}"?`)) return;
-    const res = await fetch(`/api/bank-messages?id=${item.id}`, { method: 'DELETE' });
-    if (res.ok) {
-      if (editingId === item.id) resetForm();
-      loadMessages();
+  const confirmDeletePage = async () => {
+    if (!deleteConfirmItem) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/bank-messages?id=${deleteConfirmItem.id}`, { method: 'DELETE' });
+      setDeleting(false);
+      if (res.ok) {
+        if (editingId === deleteConfirmItem.id) resetForm();
+        setDeleteConfirmItem(null);
+        setStatusMsg('P\u00e1gina eliminada correctamente.');
+        loadMessages();
+      } else {
+        setErrorMsg('No se pudo eliminar la p\u00e1gina.');
+        setDeleteConfirmItem(null);
+      }
+    } catch {
+      setDeleting(false);
+      setDeleteConfirmItem(null);
     }
   };
 
@@ -164,11 +198,57 @@ export default function BankTransferManagerModal({ isOpen, onClose, baseUrl = 'h
   };
 
   const activeBank = getBankById(bankId);
-  const previewSlug = slugifyText(slug || title || 'ejemplo');
+  const previewSlug = editingId ? slug : slugifyText(slug || title || 'ejemplo');
   const previewUrl = `${cleanBase}/datos/${previewSlug}`;
+  const currentEditingObj = items.find((x) => x.id === editingId) || null;
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-5">
+      {/* Ventana de confirmacion de seguridad antes de eliminar */}
+      {deleteConfirmItem && (
+        <div className="fixed inset-0 z-60 bg-black/85 flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-red-500/50 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div className="space-y-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-red-400">
+                {'\u26a0\ufe0f Confirmar eliminaci\u00f3n'}
+              </span>
+              <h3 className="text-lg font-bold text-zinc-100">
+                {'\u00bfEst\u00e1s seguro de que deseas eliminar esta p\u00e1gina?'}
+              </h3>
+            </div>
+
+            <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 space-y-1 text-xs">
+              <p className="font-bold text-zinc-100">{deleteConfirmItem.title}</p>
+              <p className="text-zinc-400">Beneficiario: {deleteConfirmItem.beneficiary_name}</p>
+              <p className="font-mono text-amber-400 break-all">/datos/{deleteConfirmItem.slug}</p>
+            </div>
+
+            <p className="text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl p-3 leading-relaxed">
+              {'Esta acci\u00f3n eliminar\u00e1 por completo la p\u00e1gina. Si este c\u00f3digo QR o chip NFC ya fue entregado o vendido a un cliente, dejar\u00e1 de funcionar inmediatamente.'}
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeleteConfirmItem(null)}
+                className="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-100 cursor-pointer"
+              >
+                {'Cancelar (conservar p\u00e1gina)'}
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={confirmDeletePage}
+                className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white cursor-pointer"
+              >
+                {deleting ? 'Eliminando...' : 'S\u00ed, eliminar definitivamente'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-6xl w-full max-h-[92vh] overflow-y-auto p-5 space-y-4 shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-3.5">
           <div>
@@ -181,7 +261,7 @@ export default function BankTransferManagerModal({ isOpen, onClose, baseUrl = 'h
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={resetForm} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 cursor-pointer">
-              + Nuevo
+              {'+ Nueva p\u00e1gina'}
             </button>
             <button type="button" onClick={onClose} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-300 cursor-pointer">
               Cerrar
@@ -190,26 +270,94 @@ export default function BankTransferManagerModal({ isOpen, onClose, baseUrl = 'h
         </div>
 
         {items.length > 0 && (
-          <div className="flex flex-wrap gap-2 bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-            {items.map((item) => (
-              <div key={item.id} className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs ${editingId === item.id ? 'bg-emerald-500/15 border-emerald-500 text-white' : 'bg-zinc-900 border-zinc-800 text-zinc-300'}`}>
-                <button type="button" onClick={() => handleEdit(item)} className="font-semibold cursor-pointer">
-                  {item.title} (/datos/{item.slug})
-                </button>
-                <a href={`/datos/${item.slug}`} target="_blank" rel="noreferrer" className="text-amber-400 underline">Abrir</a>
-                <button type="button" onClick={() => handleDownloadQr(item.slug)} className="text-sky-400 underline cursor-pointer">QR</button>
-                <button type="button" onClick={() => handleDelete(item)} className="text-red-400 font-bold cursor-pointer" title="Eliminar">{'\u00d7'}</button>
-              </div>
-            ))}
+          <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                {`P\u00e1ginas guardadas (${items.length}) \u2014 selecciona una para editar sin cambiar su QR/NFC:`}
+              </span>
+              {items.length > 3 && (
+                <input
+                  type="text"
+                  value={searchFilter}
+                  onChange={(e) => setSearchFilter(e.target.value)}
+                  placeholder="Filtrar por nombre, banco o beneficiario..."
+                  className="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1 text-xs text-zinc-200 w-64"
+                />
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {filteredItems.map((item) => {
+                const b = getBankById(item.bank_id);
+                return (
+                  <div
+                    key={item.id}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs transition ${
+                      editingId === item.id
+                        ? 'bg-emerald-500/15 border-emerald-500 text-white'
+                        : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700'
+                    }`}
+                  >
+                    <button type="button" onClick={() => handleEdit(item)} className="font-semibold cursor-pointer text-left">
+                      <span>{item.title}</span>
+                      <span className="ml-1.5 text-[10px] text-zinc-400">({b.shortLabel} · /datos/{item.slug})</span>
+                    </button>
+                    <a href={`/datos/${item.slug}`} target="_blank" rel="noreferrer" className="text-amber-400 underline">
+                      Abrir
+                    </a>
+                    <button type="button" onClick={() => handleDownloadQr(item.slug)} className="text-sky-400 underline cursor-pointer">
+                      QR
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <form onSubmit={handleSave} className="lg:col-span-7 space-y-3.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" value={title} onChange={(e) => { setTitle(e.target.value); if (!slugTouched) setSlug(slugifyText(e.target.value)); }} placeholder={'T\u00edtulo (ej. Pagos Mi Negocio)'} className="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-100" />
-              <input type="text" value={slug} onChange={(e) => { setSlugTouched(true); setSlug(slugifyText(e.target.value)); }} placeholder="enlace-personalizado" className="bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-mono text-emerald-400" />
+              <div>
+                <label className="block text-[11px] text-zinc-400 mb-1">{'T\u00edtulo visible'}</label>
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => {
+                    setTitle(e.target.value);
+                    if (!editingId && !slugTouched) setSlug(slugifyText(e.target.value));
+                  }}
+                  placeholder={'Ej. Pagos Mi Negocio'}
+                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-100"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-zinc-400 mb-1">
+                  {editingId ? '\uD83D\uDD12 Enlace permanente (QR / NFC)' : 'Enlace personalizado'}
+                </label>
+                <input
+                  type="text"
+                  value={slug}
+                  readOnly={Boolean(editingId)}
+                  onChange={(e) => {
+                    if (editingId) return;
+                    setSlugTouched(true);
+                    setSlug(slugifyText(e.target.value));
+                  }}
+                  placeholder="enlace-personalizado"
+                  className={`w-full border rounded-xl px-3 py-2 text-xs font-mono ${
+                    editingId
+                      ? 'bg-zinc-900/70 border-emerald-500/30 text-emerald-300 cursor-not-allowed'
+                      : 'bg-zinc-950 border-zinc-800 text-emerald-400'
+                  }`}
+                />
+              </div>
             </div>
+
+            <p className="text-[11px] text-zinc-400 bg-zinc-950 border border-zinc-800/80 rounded-xl px-3 py-2">
+              {editingId
+                ? '\uD83D\uDD12 Este enlace ya est\u00e1 fijo: puedes editar cualquier dato, imagen o banco y tu QR/NFC anterior seguir\u00e1 funcionando.'
+                : 'Una vez guardada la p\u00e1gina, este enlace quedar\u00e1 fijo para que nunca cambie tu QR ni tu NFC al editar datos.'}
+            </p>
 
             <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-2">
               <div className="flex justify-between text-xs font-semibold text-zinc-200">
@@ -270,9 +418,20 @@ export default function BankTransferManagerModal({ isOpen, onClose, baseUrl = 'h
             {statusMsg && <p className="text-xs text-emerald-400 bg-emerald-500/10 p-2.5 rounded-xl break-all">{statusMsg}</p>}
 
             <div className="flex flex-wrap gap-2">
-              <button type="submit" disabled={saving} className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs py-2.5 px-4 rounded-xl cursor-pointer">{saving ? 'Guardando...' : 'Guardar y activar enlace'}</button>
-              {slug && <button type="button" onClick={() => navigator.clipboard.writeText(previewUrl)} className="px-3 py-2 rounded-xl bg-zinc-800 text-xs font-semibold text-zinc-200 cursor-pointer">Copiar URL (NFC)</button>}
+              <button type="submit" disabled={saving} className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs py-2.5 px-4 rounded-xl cursor-pointer">
+                {saving ? 'Guardando...' : editingId ? 'Guardar cambios (mismo QR / NFC)' : 'Guardar y activar enlace'}
+              </button>
+              {slug && <button type="button" onClick={() => { navigator.clipboard.writeText(previewUrl); setStatusMsg(`Enlace copiado: ${previewUrl}`); }} className="px-3 py-2 rounded-xl bg-zinc-800 text-xs font-semibold text-zinc-200 cursor-pointer">Copiar URL (NFC)</button>}
               {slug && <button type="button" onClick={() => handleDownloadQr(previewSlug)} className="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs font-semibold text-amber-300 cursor-pointer">Descargar QR</button>}
+              {currentEditingObj && (
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmItem(currentEditingObj)}
+                  className="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300 cursor-pointer"
+                >
+                  {'Eliminar p\u00e1gina'}
+                </button>
+              )}
             </div>
           </form>
 
